@@ -2,7 +2,7 @@
 // interest tags. Pure rendering: the loaders in router.js put it on the page.
 
 import { state, reducedMotion } from './state.js';
-import { paragraphsToHTML } from './content.js';
+import { paragraphsToHTML, renderPDFViewer } from './content.js';
 
 // Sections shown as a list of entries, each opening into a detail view
 // addressed as #<section>/<slug>. The list shows each entry's title plus any
@@ -200,6 +200,33 @@ function renderStackedDetailCard(section, card) {
                 ${renderInterestChips(section, card)}
                 ${imageHTML}
                 ${paragraphsToHTML(paragraphs)}
+            </div>
+        </div>
+    `;
+}
+
+// The CV page: a switch between the documents in experience.json (the first
+// is shown by default), buttons to open or download the chosen one, and the
+// embedded viewer
+export function renderDocumentPage(slug) {
+    const docs = state.contentData.experience.cards;
+    const doc = docs.find(d => d.index === slug) || docs[0];
+    if (!doc) return '';
+
+    const buttons = docs.map(d => `
+        <button type="button" class="doc-switch-button" data-doc="${d.index}" aria-pressed="${d === doc}">${d.header}</button>`).join('');
+
+    return `
+        <div class="doc-page">
+            <div class="doc-toolbar">
+                <div class="doc-switch" role="group" aria-label="Choose a document">${buttons}</div>
+                <div class="doc-actions">
+                    <a class="btn btn-primary" href="${doc.pdfUrl}" target="_blank" rel="noopener">Open in new tab</a>
+                    <a class="btn btn-primary" href="${doc.pdfUrl}" download>Download</a>
+                </div>
+            </div>
+            <div class="card doc-card">
+                <div class="card-body">${renderPDFViewer(doc.pdfUrl)}</div>
             </div>
         </div>
     `;

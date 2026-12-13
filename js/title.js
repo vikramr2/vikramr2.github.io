@@ -8,7 +8,7 @@ const sectionTitles = {
     'about': 'Vikram R.',
     'research': 'My Research',
     'projects': 'My showcase!',
-    'experience': 'Work experience',
+    'experience': 'My Résumé',
     'journal': '#ViksJournal'
 };
 
@@ -17,7 +17,7 @@ const sectionTitlesMobile = {
     'about': 'Vikram R.',
     'research': 'My Research',
     'projects': 'My showcase!',
-    'experience': 'Work experience',
+    'experience': 'My Résumé',
     'journal': '#ViksJournal'
 };
 

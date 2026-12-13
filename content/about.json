@@ -9,6 +9,7 @@
         "",
         "<b>Contact:</b>",
         "<a href=\"mailto:vikramr2@illinois.edu\">vikramr2 at illinois dot edu</a>",
+        "<p class=\"card-text\"><a href=\"#experience/resume\">View my résumé</a></p>",
         "",
         "<b>Research Interests</b>:",
         "[[research-tabs]]"

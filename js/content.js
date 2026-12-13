@@ -116,16 +116,12 @@ export function paragraphsToHTML(paragraphs) {
     return result.join('\n                    ');
 }
 
-// Function to render PDF viewer using iframe (simpler and more reliable)
-export function renderPDFViewer(pdfUrl, downloadLabel = 'Download PDF') {
+// The embedded PDF viewer. Phones hide it (css/mobile.css) and rely on the
+// Open and Download buttons above it.
+export function renderPDFViewer(pdfUrl) {
     return `
-        <div class="pdf-viewer-container">
-            <div class="pdf-iframe-container">
-                <iframe src="${pdfUrl}" class="pdf-iframe" type="application/pdf"></iframe>
-            </div>
-            <div class="pdf-download">
-                <a href="${pdfUrl}" download class="btn btn-primary">${downloadLabel}</a>
-            </div>
+        <div class="pdf-iframe-container">
+            <iframe src="${pdfUrl}" class="pdf-iframe" type="application/pdf"></iframe>
         </div>
     `;
 }
@@ -133,13 +129,9 @@ export function renderPDFViewer(pdfUrl, downloadLabel = 'Download PDF') {
 // Where the research-interests tab widget goes in a card's paragraphs
 const RESEARCH_TABS_MARKER = '[[research-tabs]]';
 
-// A card's body HTML: the PDF viewer for a card with a PDF, or else its
-// paragraphs, with the research-interests tab widget in place of the
+// A card's body HTML: its paragraphs, with the research-interests tab widget in place of the
 // "[[research-tabs]]" line when the card has research_short/research_long
 function buildCardBody(card, paragraphs) {
-    if (card.pdfUrl) {
-        return renderPDFViewer(card.pdfUrl);
-    }
     if (!paragraphs) {
         return '';
     }

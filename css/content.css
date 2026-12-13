@@ -297,3 +297,72 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* CV page: the document switch and its buttons sit above the viewer, so
+   they're visible without scrolling. They're on the black page background in
+   both themes. */
+.doc-page {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.doc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.doc-switch {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(12, 10, 18, 0.7);
+}
+
+.doc-switch-button {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #E0F2F1;
+  font-family: monospace;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.doc-switch-button[aria-pressed="true"] {
+  background: #fff;
+  color: #111;
+}
+
+.doc-switch-button:focus-visible {
+  outline: 2px solid #A79BBC;
+  outline-offset: 2px;
+}
+
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doc-actions .btn {
+  margin: 0;
+}
+
+@media only screen and (max-device-width: 768px) {
+  /* No embedded viewer on phones, so just the toolbar, stacked and centered */
+  .doc-toolbar {
+    flex-direction: column;
+  }
+
+  .doc-page .doc-card {
+    display: none;
+  }
+}

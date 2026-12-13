@@ -4,7 +4,7 @@
 
 import { state, reducedMotion } from './state.js';
 import { initResearchTabs } from './content.js';
-import { LIST_SECTIONS, renderCard, renderEntryList, renderEntryDetail, findEntryIndex } from './render.js';
+import { LIST_SECTIONS, renderCard, renderDocumentPage, renderEntryList, renderEntryDetail, findEntryIndex } from './render.js';
 import { getCurrentDefaultTitle, showNavigationHint } from './title.js';
 
 // Lets the background (background.js) react, e.g. by moving its camera
@@ -55,6 +55,8 @@ export function loadSection(section, skipAnimation = false, updateHash = true) {
     if (LIST_SECTIONS[section]) {
         // Research, software and journal start as a list of entries
         loadEntryList(section, false);
+    } else if (section === 'experience') {
+        loadDocument();
     } else {
         // Render all cards stacked vertically
         container.innerHTML = data.cards.map(card => renderCard(card, section === 'about')).join('');
@@ -109,6 +111,22 @@ function navigateSection(direction) {
     if (newIndex >= order.length) newIndex = 0;
 
     loadSection(order[newIndex]);
+}
+
+// Show one of the CV page's documents (the résumé by default), addressed as
+// #experience/<slug>
+function loadDocument(slug) {
+    const container = document.querySelector('.card-container-home');
+    container.innerHTML = renderDocumentPage(slug);
+
+    container.querySelectorAll('.doc-switch-button').forEach(button => {
+        button.addEventListener('click', () => {
+            const chosen = button.dataset.doc;
+            window.history.replaceState(null, null, `#experience/${chosen}`);
+            loadDocument(chosen);
+            container.querySelector(`.doc-switch-button[data-doc="${chosen}"]`).focus({ preventScroll: true });
+        });
+    });
 }
 
 // Load a section's list view into container (by default the main column)
@@ -334,6 +352,9 @@ export function initNavigation() {
                 if (findEntryIndex(section, slug) !== -1) {
                     loadEntryDetail(section, slug, false, undefined, false);
                 }
+            } else if (slug !== undefined && section === 'experience') {
+                loadSection(section, true, false);
+                loadDocument(slug);
             } else if (sectionOrder.includes(hash)) {
                 // Load the section from the hash
                 loadSection(hash, true, false);

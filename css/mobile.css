@@ -282,23 +282,9 @@
     font-size: 16px;
   }
 
-  /* PDF viewer improvements - hide iframe on mobile, show download only */
+  /* No embedded PDF viewer on phones; the Open and Download buttons remain */
   .pdf-iframe-container {
     display: none !important;
-  }
-
-  .pdf-viewer-container {
-    padding: 20px;
-    text-align: center;
-  }
-
-  .pdf-download {
-    padding: 0;
-  }
-
-  .pdf-download .btn {
-    font-size: 18px;
-    padding: 15px 30px;
   }
 
   /* Improve link touch targets */

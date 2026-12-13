@@ -1,7 +1,13 @@
 {
   "cards": [
     {
-      "header": "Vik's CV",
+      "index": "resume",
+      "header": "Résumé · 1 page",
+      "pdfUrl": "assets/Vikram_Ramavarapu_Resume.pdf"
+    },
+    {
+      "index": "cv",
+      "header": "Full CV",
       "pdfUrl": "assets/Vikram_Ramavarapu_CV.pdf"
     }
   ]
