@@ -22,18 +22,19 @@ Deploying means pushing to `main`.
 - `js/`: ES modules, no bundler. `index.html` loads `js/main.js` and `js/background.js`.
   - `main.js`: entry point. Starts the settings panel, loads the content, then starts navigation.
   - `state.js`: state shared across modules (`state.contentData`, `state.currentSection`), plus the `reducedMotion` and `phoneLayout` media queries. Modules can't reassign each other's variables, so shared mutable state goes on `state`.
-  - `content.js`: fetching `content/<section>.json` (`loadAllContent`) and turning it into HTML (`paragraphsToHTML`, KaTeX, `renderPDFViewer`, the research-interests tab widget).
+  - `content.js`: loading content (`loadAllContent`: `content/<section>.json` for `about`/`experience`, `loadMarkdownSection` for `research`/`projects`/`journal`) and turning JSON paragraphs into HTML (`paragraphsToHTML`, KaTeX, `renderPDFViewer`, the research-interests tab widget).
+  - `markdown.js`: `parseFrontmatter` and `markdownToHTML` for the markdown sections (marked from the import map, KaTeX math stashed as placeholders around it, regex post-processing to add the site's `card-text`/list/code styling).
   - `render.js`: pure HTML for cards (`renderCard`), entry lists and detail views, and interest tags; `LIST_SECTIONS` configures the list sections.
   - `router.js`: `loadSection`, `loadEntryList`/`loadEntryDetail`, hash routing, and navigation by nav links, dots, arrow keys, side arrows and swipes (`initNavigation`).
   - `title.js`: each section's default title (`getCurrentDefaultTitle`) and the arrow-key hint shown on desktop at startup.
   - `settings.js`: the settings panel and its mode switches.
   - `background.js`: the animated WebGL background (independent of the other modules).
 - `css/`: linked from `index.html` in cascade order, so later files win ties. `mobile.css` (the main phone overrides) is first on purpose; feature files keep their own phone rules, sometimes with extra specificity to beat the later desktop rules. Then `layout.css` (page, title, nav, footer, side arrows), `cards.css`, `content.css` (entry lists, detail views, tags, tabs), `themes.css` (dark/bright cards) and `settings.css`.
-- `content/*.json`: the site's text (see below). `assets/`: images and the CV PDF.
+- `content/`: the site's text (see below): `about.json` and `experience.json`, plus a folder of markdown files each for `research`, `projects` and `journal`. `assets/`: images and the CV PDF.
 
 ## Architecture
 
-- On load, all of `content/<section>.json` is fetched into `state.contentData`, then one section at a time is rendered into `.card-container-home`. Section ids are `about`, `research`, `projects` (labelled "software"), `experience` (labelled "resume"), and `journal`. They appear in `sectionOrder` and `initNavigation` (`router.js`), `loadAllContent` (`content.js`), `sectionTitles`/`sectionTitlesMobile` (`title.js`), and the `index.html` nav and dots. Adding or renaming a section means updating all of those places. `projects` is currently switched off: its nav link, dot and hover handlers are commented out in `index.html`, and it's left out of `sectionOrder`.
+- On load, all content (`content/<section>.json`, or for the markdown sections `content/<section>/index.json` plus its `.md` files) is fetched into `state.contentData`, then one section at a time is rendered into `.card-container-home`. Section ids are `about`, `research`, `projects` (labelled "software"), `experience` (labelled "resume"), and `journal`. They appear in `sectionOrder` and `initNavigation` (`router.js`), `loadAllContent` (`content.js`), `sectionTitles`/`sectionTitlesMobile` (`title.js`), and the `index.html` nav and dots. Adding or renaming a section means updating all of those places. `projects` is currently switched off: its nav link, dot and hover handlers are commented out in `index.html`, and it's left out of `sectionOrder`.
 - Each section has its own rendering mode:
   - `about`: stacked cards with an image on the left (`renderCard(..., true)`). A card with `research_short` and `research_long` gets a Short/Long tab widget in place of its `"[[research-tabs]]"` paragraph (`buildCardBody` in `content.js`). Blank `""` paragraphs are ordinary spacers. `research_short` and `research_long` can each be a string or a list of strings (one per paragraph).
   - `research`, `projects` and `journal` (configured in `LIST_SECTIONS`): a list of translucent tiles; clicking one opens a detail view with a back button. A tile's title is the card's `header`, or else its first paragraph with tags stripped. The lines underneath come from the section's `meta` function: for research, every venue (the italic line right after each author line containing "Ramavarapu"); for journal, the bold first paragraph (byline and date); nothing for projects. Research detail views use `renderStackedDetailCard`: a centered monospace title with its tags under it, the image large and centered, then the body (minus the first paragraph, which is the title). Other detail views render the full card with `renderCard`. Entries are addressed by `#<section>/<index>`, for example `#research/knight`, where `index` is the card's slug field (falling back to its array position).
@@ -44,17 +45,22 @@ Deploying means pushing to `main`.
 - Theme: in dark mode (bright mode off), cards are dark and translucent (`css/themes.css`, scoped to `html:not(.bright-mode)`). The gear button in the footer dock opens the settings panel, whose "Bright mode" switch toggles `.bright-mode` on `<html>`, which gives white cards and white list tiles.
 - Routing is hash-based (`#section` or `#section/<slug>`) and uses `history.replaceState` plus a `hashchange` listener. Arrow keys, swipes, and the side arrows cycle through `sectionOrder`.
 
-## Content JSON (`content/*.json`)
+## Content
 
-`content/README.md` documents the format. It is partly out of date: it still mentions carousel navigation, but cards are now stacked vertically. The key rules are implemented in `paragraphsToHTML`:
+`content/README.md` documents the formats.
+
+### Markdown sections (`content/research/`, `content/projects/`, `content/journal/`)
+
+One `<slug>.md` per entry, with simple frontmatter (`title`, `date` for journal, `venue` as a list for research, `image`, `imageAlt`, `interests: [A, B]`) and a markdown body. `content/<section>/index.json` lists the entry slugs in display order under `entries` (a static site can't list a folder), so adding an entry means writing the `.md` file and adding its slug there. Missing files are skipped with a console warning. The slug is the URL (`#research/knight`). Journal bylines are built from `date` and `JOURNAL_AUTHOR` in `render.js`. Body rules (`markdownToHTML`): `$...$`/`$$...$$` render with KaTeX, fenced code becomes a code box, raw HTML (such as `<a class="btn btn-primary">` buttons) passes through, and a blank line is just a paragraph break (no spacer paragraphs).
+
+### JSON sections (`about.json`, `experience.json`), via `paragraphsToHTML`
 - A string containing both `<` and `>` is inserted as raw HTML. Any other string is wrapped in `<p class="card-text">`.
 - A nested array becomes a bulleted list.
 - A run of strings delimited by `"```"` entries becomes a `<pre><code>` block.
 - `$...$` and `$$...$$` are rendered with KaTeX.
 - The card-level image fields are `image` (a string, or an array for a gallery), `imageAlt`, `imageWidth`/`imageHeight`, and `imageScale` (a percentage, which takes precedence).
 - `image` can also be a video (`.mp4`, `.webm`, `.mov`, `.m4v`; `isVideo`/`mediaTag` in `render.js`). Videos render as `<video>` that autoplays muted, looped and inline, like an animated image; with reduced motion they don't autoplay and show controls instead. Browsers pause muted autoplay video while it's off-screen. Keep videos small: GitHub rejects files over 100 MB, so re-encode screen recordings first, e.g. `ffmpeg -i in.mov -vf "scale=1600:-2,fps=30" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart -an out.mp4` (H.264 MP4 plays in every browser; `.mov` doesn't play in Firefox).
-- `index` is a card's URL slug in list sections.
-- `interests` on a card is a list of tag names. A section's JSON can define them in a top-level `interests` table (name to `emoji` and `color`, as in `research.json`). Tags then show as colored chips on the list tiles and detail cards, and a filter bar above the list lets visitors show one interest at a time (`renderInterestChips`, `renderInterestFilter`, `applyInterestFilter` in `render.js`). The filter bar is currently switched off: its rendering in `renderEntryList` and its click handling in `loadEntryList` are commented out, to be restored once there are enough papers to need it. A tag missing from the table still shows, in gray, with no emoji.
+- `interests` on an entry is a list of tag names. A section's `index.json` can define them in a top-level `interests` table (name to `emoji` and `color`, as in `content/research/index.json`). Tags then show as colored chips on the list tiles and detail cards, and a filter bar above the list lets visitors show one interest at a time (`renderInterestChips`, `renderInterestFilter`, `applyInterestFilter` in `render.js`). The filter bar is currently switched off: its rendering in `renderEntryList` and its click handling in `loadEntryList` are commented out, to be restored once there are enough papers to need it. A tag missing from the table still shows, in gray, with no emoji.
 
 ## Cache busting
 

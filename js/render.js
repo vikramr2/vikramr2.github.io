@@ -2,28 +2,19 @@
 // interest tags. Pure rendering: the loaders in router.js put it on the page.
 
 import { state, reducedMotion } from './state.js';
-import { paragraphsToHTML, renderPDFViewer } from './content.js';
+import { renderPDFViewer } from './content.js';
+
+// Who wrote the journal entries, shown with each entry's date
+const JOURNAL_AUTHOR = 'Vikram Ramavarapu';
 
 // Sections shown as a list of entries, each opening into a detail view
 // addressed as #<section>/<slug>. The list shows each entry's title plus any
-// meta lines pulled from its content.
+// meta lines from its frontmatter.
 export const LIST_SECTIONS = {
     research: {
         backLabel: 'Back to Research',
-        // Venues, one per publication: the italic line right after each author
-        // line, e.g. "<em>RECOMB (2025)</em>". Other italic text, like image
-        // captions, doesn't follow an author line and is skipped.
-        meta: card => {
-            const paragraphs = card.paragraphs || [];
-            const venues = [];
-            paragraphs.forEach((p, i) => {
-                const next = paragraphs[i + 1];
-                if (typeof p !== 'string' || !p.includes('Ramavarapu') || typeof next !== 'string') return;
-                const match = next.match(/^\s*<em>(.*?)<\/em>/);
-                if (match) venues.push(match[1].trim());
-            });
-            return venues;
-        }
+        // Venues, one per publication (the entry's `venue` list)
+        meta: card => card.venue
     },
     projects: {
         backLabel: 'Back to Software',
@@ -31,19 +22,14 @@ export const LIST_SECTIONS = {
     },
     journal: {
         backLabel: 'Back to Journal List',
-        // Byline and date: a bold first paragraph
-        meta: card => {
-            const first = card.paragraphs && card.paragraphs[0];
-            return typeof first === 'string' && first.includes('<b>') ? [first.replace(/<\/?b>/g, '')] : [];
-        }
+        // Byline and date (the entry's `date`)
+        meta: card => card.date ? [`<em>${JOURNAL_AUTHOR}</em> ${card.date}`] : []
     }
 };
 
-// An entry's title: its header, or else its first paragraph without tags
+// An entry's title
 function entryTitle(card) {
-    if (card.header) return card.header;
-    const first = card.paragraphs && card.paragraphs[0];
-    return typeof first === 'string' ? first.replace(/<[^>]+>/g, '') : '';
+    return card.header || '';
 }
 
 // Interest tags: a colored chip per tag, styled from the section's interests table
@@ -165,9 +151,13 @@ export function renderEntryDetail(section, slug) {
     if (!data || !data.cards || arrIndex === -1) return '';
 
     const card = data.cards[arrIndex];
+    // Journal entries open with their byline and date
+    const byline = section === 'journal' && card.date
+        ? `<p class="card-text"><b><em>${JOURNAL_AUTHOR}</em> ${card.date}</b></p>`
+        : '';
     const cardHTML = section === 'research'
         ? renderStackedDetailCard(section, card)
-        : renderCard({ ...card, body: renderInterestChips(section, card) + card.body });
+        : renderCard({ ...card, body: byline + renderInterestChips(section, card) + card.body });
 
     return `
         <div class="entry-detail">
@@ -180,12 +170,6 @@ export function renderEntryDetail(section, slug) {
 // Research detail: centered title with its tags under it, a large image,
 // then the body
 function renderStackedDetailCard(section, card) {
-    // Without a header, the first paragraph is the title, which is shown at
-    // the top instead; drop it and any blank lines that follow it
-    let paragraphs = card.paragraphs || [];
-    if (!card.header) paragraphs = paragraphs.slice(1);
-    while (paragraphs.length && paragraphs[0] === '') paragraphs = paragraphs.slice(1);
-
     const images = (Array.isArray(card.image) ? card.image : [card.image]).filter(Boolean);
     const alts = Array.isArray(card.imageAlt) ? card.imageAlt : [card.imageAlt];
     const imageHTML = images.length === 0 ? '' : `
@@ -199,7 +183,7 @@ function renderStackedDetailCard(section, card) {
                 <h2 class="entry-detail-title">${entryTitle(card)}</h2>
                 ${renderInterestChips(section, card)}
                 ${imageHTML}
-                ${paragraphsToHTML(paragraphs)}
+                ${card.body}
             </div>
         </div>
     `;

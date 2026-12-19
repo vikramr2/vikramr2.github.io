@@ -1,96 +1,49 @@
-# Content Management System
+# Content
 
-This directory contains JSON files that define the content for each section of the website.
+## Markdown sections: research, projects, journal
 
-## Structure
-
-Each section (about, research, projects, experience, journal) has its own JSON file.
-
-### JSON Format
+Each entry is one markdown file in `content/<section>/`, and `content/<section>/index.json` lists the entries in display order (a static site can't list a folder):
 
 ```json
 {
-  "cards": [
-    {
-      "image": "assets/image.jpg",
-      "imageAlt": "Description of image",
-      "imageWidth": "400",  // Optional
-      "imageHeight": "400", // Optional
-      "header": "Card Header", // Optional
-      "paragraphs": [
-        "Plain text paragraph that will be wrapped in <p> tags",
-        "<b>You can also use HTML tags directly</b>",
-        "<a href='url'>Links work too</a>",
-        "<ul><li>Lists</li><li>Also work</li></ul>",
-        "<img src='path' alt='alt' width='500'>"
-      ]
-    }
-  ]
+  "interests": { "Scalable Graph Algorithms": { "emoji": "⚡", "color": "#f9a8d4" } },
+  "entries": ["mach2", "knight", "cm-plus-plus"]
 }
 ```
 
-## How It Works
+`interests` (the tag table) is only used by research. The file name (without `.md`) is the entry's URL slug: `#research/knight` is `content/research/knight.md`.
 
-1. **Paragraphs Array**: Each card has a `paragraphs` array containing the text content
-2. **Auto-wrapping**: Plain text paragraphs are automatically wrapped in `<p class="card-text">` tags
-3. **HTML Support**: If a paragraph contains HTML tags (detected by `<` and `>`), it's used as-is
-4. **Images**: Can be specified in the card object (left side) or inline in paragraphs
+### Adding an entry
 
-## Editing Content
+1. Create `content/<section>/<slug>.md`.
+2. Add `<slug>` to `entries` in `content/<section>/index.json`.
 
-To update content:
+### Entry format
 
-1. Open the relevant JSON file (e.g., `about.json`)
-2. Edit the paragraphs array
-3. Save the file
-4. Refresh the webpage - changes will load automatically
+```markdown
+---
+title: My Paper Title
+venue:
+  - Journal Name (2025)
+image: assets/figure.png
+imageAlt: Figure description
+interests: [Scalable Graph Algorithms]
+---
+**Vikram Ramavarapu**, [Coauthor](https://example.com)
 
-## Examples
-
-### Simple Text
-```json
-"paragraphs": [
-  "This is a plain paragraph.",
-  "This is another paragraph."
-]
+Body text in markdown. Math works: $x^2$ and $$E = mc^2$$.
 ```
 
-### With HTML
-```json
-"paragraphs": [
-  "<b>Bold text</b>",
-  "Text with a <a href='url'>link</a>",
-  "<ul><li>Item 1</li><li>Item 2</li></ul>"
-]
-```
+Frontmatter fields:
 
-### Mixed
-```json
-"paragraphs": [
-  "Plain text paragraph",
-  "<b>Important Note</b>",
-  "More plain text",
-  "<img src='assets/image.jpg' alt='Description' width='500'>"
-]
-```
+- `title`: the entry title (required).
+- `date`: journal only. Shown in the byline, e.g. `10/26/2025`.
+- `venue`: research only. One line per venue, shown under the title on the list tile.
+- `image`, `imageAlt`: thumbnail and detail image. `image` can be a video (`.mp4`, `.webm`, ...). Add `?v=N` to the path when you replace an image in place.
+- `interests`: tag names, as `[A, B]`.
 
-## Card Images
+Body: ordinary markdown. `$...$` and `$$...$$` are rendered with KaTeX, fenced code blocks become code boxes, and raw HTML works (for example `<a class="btn btn-primary" href="...">Paper</a>`).
 
-Images specified in the card object (not in paragraphs) appear on the left side of the card:
-- Used for sections: `about` and `research`
-- Specified with `image`, `imageAlt`, and optional `imageWidth`/`imageHeight`
+## JSON sections: about, experience
 
-## Adding New Cards
-
-To add a new card to a section, add a new object to the `cards` array:
-
-```json
-{
-  "cards": [
-    { /* existing card */ },
-    { /* new card here */ }
-  ]
-}
-```
-
-Multiple cards will show carousel navigation automatically.
+`about.json` and `experience.json` use cards with a `paragraphs` array. A string containing both `<` and `>` is used as raw HTML; any other string becomes a paragraph. A nested array is a bulleted list. See `CLAUDE.md` for the card fields (`image`, `imageAlt`, `research_short`/`research_long`, `pdfUrl`, ...).

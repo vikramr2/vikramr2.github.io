@@ -2,6 +2,7 @@
 // the PDF viewer, and the research-interests tab widget.
 
 import { state } from './state.js';
+import { parseFrontmatter, markdownToHTML } from './markdown.js';
 
 // Function to process LaTeX equations in text
 function processLatex(text) {
@@ -178,11 +179,51 @@ async function loadSectionContent(section) {
     }
 }
 
+// Sections written as markdown files: content/<section>/index.json lists the
+// entries' file names (without .md) in display order, and each entry is
+// content/<section>/<slug>.md. The index can also hold the section's tag table.
+const MARKDOWN_SECTIONS = ['research', 'projects', 'journal'];
+
+async function loadMarkdownSection(section) {
+    try {
+        const response = await fetch(`content/${section}/index.json`, { cache: 'no-store' });
+        const index = await response.json();
+
+        const cards = await Promise.all(index.entries.map(async slug => {
+            try {
+                const entry = await fetch(`content/${section}/${slug}.md`, { cache: 'no-store' });
+                if (!entry.ok) throw new Error(`HTTP ${entry.status}`);
+                const { meta, body } = parseFrontmatter(await entry.text());
+                return {
+                    index: slug,
+                    header: meta.title,
+                    date: meta.date,
+                    image: meta.image,
+                    imageAlt: meta.imageAlt,
+                    interests: [].concat(meta.interests || []),
+                    venue: [].concat(meta.venue || []),
+                    body: markdownToHTML(body)
+                };
+            } catch (error) {
+                console.warn(`Skipping ${section}/${slug}.md:`, error);
+                return null;
+            }
+        }));
+
+        return { cards: cards.filter(Boolean), interests: index.interests || {} };
+    } catch (error) {
+        console.error(`Error loading content for ${section}:`, error);
+        return { cards: [], interests: {} };
+    }
+}
+
 // Load all content on initialization
 export async function loadAllContent() {
     const sections = ['about', 'research', 'projects', 'experience', 'journal'];
 
     for (const section of sections) {
-        state.contentData[section] = await loadSectionContent(section);
+        state.contentData[section] = MARKDOWN_SECTIONS.includes(section)
+            ? await loadMarkdownSection(section)
+            : await loadSectionContent(section);
     }
 }

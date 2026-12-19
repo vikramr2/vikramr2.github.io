@@ -1,0 +1,38 @@
+{
+  "interests": {
+    "Computational Neuroscience": {
+      "emoji": "🧠",
+      "color": "#A78BFA"
+    },
+    "LLM Agents": {
+      "emoji": "🤖",
+      "color": "#60A5FA"
+    },
+    "Computational Social Science": {
+      "emoji": "👥",
+      "color": "#FBBF24"
+    },
+    "Text-Attributed Graphs": {
+      "emoji": "📝",
+      "color": "#FB923C"
+    },
+    "Scalable Graph Algorithms": {
+      "emoji": "⚡",
+      "color": "#F472B6"
+    },
+    "Computational Biology": {
+      "emoji": "🧬",
+      "color": "#4ADE80"
+    }
+  },
+  "entries": [
+    "mach2",
+    "CoRe",
+    "knight",
+    "coding-agents",
+    "reccs",
+    "citation-abm",
+    "multilingual-communities",
+    "cm-plus-plus"
+  ]
+}
