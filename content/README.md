@@ -44,6 +44,16 @@ Frontmatter fields:
 
 Body: ordinary markdown. `$...$` and `$$...$$` are rendered with KaTeX, fenced code blocks become code boxes, and raw HTML works (for example `<a class="btn btn-primary" href="...">Paper</a>`).
 
+A larger piece of HTML (a figure, a diagram, a widget) can live in its own file and be included on a line of its own:
+
+```markdown
+<!-- include: figures/prh-flowchart.html -->
+```
+
+The path is relative to the section folder (this one is `content/journal/figures/prh-flowchart.html`). An `.html` file is inserted as-is: markdown and `$` math don't apply inside it, and it can contain blank lines. An `.md` file is rendered as markdown. Included files can include other files the same way, with paths still relative to the section folder, so a widget's HTML can pull its text from markdown files. If a file can't be loaded, nothing is shown and the console gets a warning.
+
+For example, the cards of the reality spectrum in the PRH journal post are `content/journal/figures/reality-spectrum/<view>.md` (plain markdown, no frontmatter), included from `figures/reality-spectrum.html`. Edit those to change a card's text; the tab names, regions, map countries and spectrum positions live in the HTML.
+
 ## JSON sections: about, experience
 
 `about.json` and `experience.json` use cards with a `paragraphs` array. A string containing both `<` and `>` is used as raw HTML; any other string becomes a paragraph. A nested array is a bulleted list. See `CLAUDE.md` for the card fields (`image`, `imageAlt`, `research_short`/`research_long`, `pdfUrl`, ...).

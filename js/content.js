@@ -2,7 +2,7 @@
 // the PDF viewer, and the research-interests tab widget.
 
 import { state } from './state.js';
-import { parseFrontmatter, markdownToHTML } from './markdown.js';
+import { parseFrontmatter, markdownToHTML, loadIncludes } from './markdown.js';
 
 // Function to process LaTeX equations in text
 function processLatex(text) {
@@ -194,6 +194,7 @@ async function loadMarkdownSection(section) {
                 const entry = await fetch(`content/${section}/${slug}.md`, { cache: 'no-store' });
                 if (!entry.ok) throw new Error(`HTTP ${entry.status}`);
                 const { meta, body } = parseFrontmatter(await entry.text());
+                const includes = await loadIncludes(body, `content/${section}/`);
                 return {
                     index: slug,
                     header: meta.title,
@@ -202,7 +203,7 @@ async function loadMarkdownSection(section) {
                     imageAlt: meta.imageAlt,
                     interests: [].concat(meta.interests || []),
                     venue: [].concat(meta.venue || []),
-                    body: markdownToHTML(body)
+                    body: markdownToHTML(body, includes)
                 };
             } catch (error) {
                 console.warn(`Skipping ${section}/${slug}.md:`, error);

@@ -1,0 +1,48 @@
+<!-- Flowchart of the PRH questions, included in prh-and-creativity.md.
+     Edges are drawn in a 540x500 SVG; nodes and labels sit over it at the
+     same coordinates as percentages. Styles: .prh-flow in css/content.css. -->
+<div class="prh-flow-wrap">
+  <div class="prh-flow">
+    <svg class="prh-flow-edges" viewBox="0 0 540 500" aria-hidden="true">
+      <defs>
+        <marker id="prh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" />
+        </marker>
+      </defs>
+      <path d="M220,50 H298" marker-end="url(#prh-arrow)" />
+      <path d="M120,80 V148" marker-end="url(#prh-arrow)" />
+      <path d="M120,210 V278" marker-end="url(#prh-arrow)" />
+      <path d="M220,180 H410 V270" marker-end="url(#prh-arrow)" />
+      <path d="M220,310 H298" marker-end="url(#prh-arrow)" />
+      <path d="M120,340 V408" marker-end="url(#prh-arrow)" />
+    </svg>
+    <span class="prh-edge-label prh-label-center" style="left: 47.78%; top: 8%;">no</span>
+    <span class="prh-edge-label" style="left: 24.07%; top: 23%;">yes</span>
+    <span class="prh-edge-label" style="left: 24.07%; top: 49%;">something beyond</span>
+    <span class="prh-edge-label prh-label-center" style="left: 58.33%; top: 33.6%;">alignment</span>
+    <span class="prh-edge-label prh-label-center" style="left: 47.78%; top: 61.2%; transform: translate(-50%, -100%); text-align: center; line-height: 1.2;">no, just<br>the data</span>
+    <span class="prh-edge-label" style="left: 24.07%; top: 75%;">yes or somewhat</span>
+    <div class="prh-node prh-node-info" tabindex="0" style="left: 22.22%; top: 10%; width: 37.04%; min-height: 12%;">
+      <span>Are models converging?</span>
+      <div class="prh-flow-card"><ul class="prh-flow-list"><li class="prh-flow-item">is PRH proven?</li></ul></div>
+    </div>
+    <div class="prh-node prh-node-end" style="left: 75.93%; top: 10%; width: 40.74%; min-height: 12%;">
+      <span>PRH is false</span>
+    </div>
+    <div class="prh-node prh-node-info" tabindex="0" style="left: 22.22%; top: 36%; width: 37.04%; min-height: 12%;">
+      <span>What is 'convergence'?</span>
+      <div class="prh-flow-card"><ul class="prh-flow-list"><li class="prh-flow-item">how strong is the alignment?</li><li class="prh-flow-item">what structure is shared between the representations?</li></ul></div>
+    </div>
+    <div class="prh-node" style="left: 22.22%; top: 62%; width: 37.04%; min-height: 12%;">
+      <span>Converging to 'reality'?</span>
+    </div>
+    <div class="prh-node prh-node-end" style="left: 75.93%; top: 62%; width: 40.74%; min-height: 15.2%;">
+      <span>PRH holds, but only matters for AI/ML</span>
+    </div>
+    <div class="prh-node prh-node-info prh-node-key" tabindex="0" style="left: 22.22%; top: 88%; width: 37.04%; min-height: 12%;">
+      <span>What does this mean for us?</span>
+      <div class="prh-flow-card">the main question of this blog post</div>
+    </div>
+  </div>
+  <p class="prh-flow-caption">Hover over (or tap) a dotted node for more context.</p>
+</div>

@@ -1,0 +1,6 @@
+There is an ancient parable about blind men who each examine an elephant independently. These blind men have never come across an elephant before. The parable shows up in Buddhist, Hindu, Jain, and Sufi traditions, and the moral changes with who's telling it. In the Buddhist telling, it's about how people can claim the absolute truth despite having a limited perspective. Jain thinkers, however, made it an allegory for the Anekāntavāda philosophy. The name means roughly "not-one-sidedness." It holds that truth and reality are complex and always have multiple aspects. In Jain thought, objects have infinitely many qualities and ways of existing, so finite human perception can never take them in completely (only the omniscience of the fully enlightened can). Each blind man's claim is true, but only *in some respect* (*syāt*): a pot is permanent as clay and impermanent as a pot, and both are true at once.
+
+<figure class="journal-figure">
+  <img src="content/journal/figures/elephant.jpg" alt="A Jain illustration of seven blind men each touching a different part of an elephant, with two seated teachers looking on from the top corners">
+  <figcaption>A Jain telling of the parable. Top: the teachers of anekāntavāda, who see truly. Bottom: the seven blind men of one-sidedness (<i>ekāntavāda</i>).</figcaption>
+</figure>
