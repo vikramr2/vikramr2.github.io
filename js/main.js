@@ -1,9 +1,9 @@
-// Entry point, loaded by index.html. The settings panel works right away;
-// navigation starts once the content JSON has loaded.
+// Entry point, loaded by index.html. All sections start loading at once;
+// navigation works right away, and each section shows when it's ready.
 import { initSettings } from './settings.js';
 import { loadAllContent } from './content.js';
 import { initNavigation } from './router.js';
 
 initSettings();
-await loadAllContent();
+loadAllContent();
 initNavigation();

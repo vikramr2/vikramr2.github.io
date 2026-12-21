@@ -218,13 +218,18 @@ async function loadMarkdownSection(section) {
     }
 }
 
-// Load all content on initialization
-export async function loadAllContent() {
-    const sections = ['about', 'research', 'projects', 'experience', 'journal'];
+// Each section's load, started once and shared by everyone who waits for it
+const sectionLoads = {};
 
-    for (const section of sections) {
-        state.contentData[section] = MARKDOWN_SECTIONS.includes(section)
-            ? await loadMarkdownSection(section)
-            : await loadSectionContent(section);
-    }
+// Load a section into state.contentData. The promise resolves when it's there.
+// (Failed loads give empty content, so it never rejects.)
+export function loadContent(section) {
+    sectionLoads[section] ??= (MARKDOWN_SECTIONS.includes(section) ? loadMarkdownSection(section) : loadSectionContent(section))
+        .then(data => { state.contentData[section] = data; });
+    return sectionLoads[section];
+}
+
+// Start loading every section, all at the same time
+export function loadAllContent() {
+    ['about', 'research', 'projects', 'experience', 'journal'].forEach(loadContent);
 }

@@ -9,7 +9,11 @@ html, body {
   overflow: hidden;
 }
 
-
+/* The background scene's color (BACKGROUND in js/background.js), so the white
+   logo and text show before the scene has loaded, or if it can't */
+body {
+  background-color: #000;
+}
 
 #main  {
 	position: relative;
@@ -230,6 +234,21 @@ h2 {
     left: 2%;
     transform: translate(0, 0) scale(1);
     z-index: 1000;
+  }
+}
+
+/* While the first section loads (the class is set in index.html and removed in
+   js/router.js), the logo draws itself in the center and waits there, with the
+   title and content still hidden. Phones keep the logo centered for a few
+   seconds anyway, so it isn't held longer there (see mobile.css). */
+html.loading .title,
+html.loading .card-container-home {
+  animation-play-state: paused;
+}
+
+@media not all and (max-device-width: 768px) {
+  html.loading .telugu-logo {
+    animation-play-state: paused;
   }
 }
 

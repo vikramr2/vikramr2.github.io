@@ -40,43 +40,46 @@
 				if (mode('theme', 'bright', 'dark', 'brightMode', true)) {
 					document.documentElement.classList.add('bright-mode');
 				}
+
+				// Hold the entrance (logo in the center, title and content hidden) until
+				// js/router.js has content to show, or 5 seconds at most
+				var root = document.documentElement;
+				root.classList.add('loading');
+				setTimeout(function () { root.classList.remove('loading'); }, 5000);
 			})();
 		</script>
-		<!-- Import map: CDN libraries, and cache-busting versions for the site's modules in js/ (bump ?v=N on a module you change) -->
+		<!-- Import map: libraries, and cache-busting versions for the site's modules in js/ (bump ?v=N on a module you change) -->
 		<script type="importmap">
 			{
 				"imports": {
 					"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
 					"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
 					"cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.min.js",
-					"marked": "https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.esm.js",
+					"marked": "./vendor/marked-15.0.12.esm.js",
 
 					"./js/state.js": "./js/state.js?v=2",
 					"./js/markdown.js": "./js/markdown.js?v=3",
-					"./js/content.js": "./js/content.js?v=10",
+					"./js/content.js": "./js/content.js?v=11",
 					"./js/render.js": "./js/render.js?v=5",
 					"./js/title.js": "./js/title.js?v=4",
-					"./js/router.js": "./js/router.js?v=4",
+					"./js/router.js": "./js/router.js?v=5",
 					"./js/settings.js": "./js/settings.js?v=5"
 				}
 			}
 		</script>
+		<!-- KaTeX for LaTeX rendering. Neither file blocks drawing the page: the stylesheet is
+		     applied once it arrives, and the script is deferred. Deferred and module scripts run
+		     in order, so it must stay above js/main.js, which uses it. -->
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" media="print" onload="this.media='all'">
+		<script defer src="vendor/katex-0.16.9.min.js"></script>
 		<!-- The site's code (js/main.js imports the rest) and the animated background -->
-		<script type="module" src="js/main.js?v=1"></script>
+		<script type="module" src="js/main.js?v=2"></script>
 		<script type="module" src="js/background.js?v=1"></script>
-		<!-- PDF.js Library -->
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-		<!-- KaTeX for LaTeX rendering -->
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-		<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-		<!-- Define inlined JavaScript -->
-		<link
-            href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/3.10.1/mdb.min.css"
-            rel="stylesheet"
-        />
+		<!-- MDB UI Kit (buttons and base styles) -->
+		<link rel="stylesheet" href="vendor/mdb-3.10.1.min.css">
 		<!-- Site styles, in cascade order (later files win ties); bump ?v=N on a file you change -->
 		<link rel="stylesheet" href="css/mobile.css?v=6">
-		<link rel="stylesheet" href="css/layout.css?v=6">
+		<link rel="stylesheet" href="css/layout.css?v=7">
 		<link rel="stylesheet" href="css/cards.css?v=2">
 		<link rel="stylesheet" href="css/content.css?v=15">
 		<link rel="stylesheet" href="css/themes.css?v=3">

@@ -3,7 +3,7 @@
 // swipes. The background (background.js) follows along via 'sectionchange'.
 
 import { state, reducedMotion } from './state.js';
-import { initResearchTabs } from './content.js';
+import { initResearchTabs, loadContent } from './content.js';
 import { LIST_SECTIONS, renderCard, renderDocumentPage, renderEntryList, renderEntryDetail, findEntryIndex } from './render.js';
 import { getCurrentDefaultTitle, showNavigationHint } from './title.js';
 
@@ -12,14 +12,40 @@ function announceSection(section) {
     window.dispatchEvent(new CustomEvent('sectionchange', { detail: { section } }));
 }
 
-// Load content for a section
-export function loadSection(section, skipAnimation = false, updateHash = true) {
+// Counts navigations, so a section that finishes loading after the visitor has
+// moved on isn't shown
+let navigationCount = 0;
+
+// Call show() once the section's content has loaded: immediately if it already
+// has, otherwise the column stays empty until it does
+function showWhenLoaded(section, container, show) {
+    const navigation = ++navigationCount;
+    if (state.contentData[section]) {
+        show();
+        return;
+    }
+    container.innerHTML = '';
+    loadContent(section).then(() => {
+        if (navigation === navigationCount) show();
+    });
+}
+
+// The page's entrance (the logo moving to the corner, the title and content
+// fading in) is held by the 'loading' class until there is content to show
+let entranceStarted = false;
+
+function startEntrance() {
+    if (entranceStarted) return;
+    entranceStarted = true;
+    document.documentElement.classList.remove('loading');
+    showNavigationHint();
+}
+
+// Show a section. slug opens one of its entries or documents directly.
+export function loadSection(section, skipAnimation = false, updateHash = true, slug) {
     state.currentSection = section;
 
     const container = document.querySelector('.card-container-home');
-    const data = state.contentData[section];
-
-    if (!data) return;
 
     // Update the URL hash
     if (updateHash) {
@@ -52,25 +78,33 @@ export function loadSection(section, skipAnimation = false, updateHash = true) {
 
     announceSection(section);
 
-    if (LIST_SECTIONS[section]) {
-        // Research, software and journal start as a list of entries
-        loadEntryList(section, false);
-    } else if (section === 'experience') {
-        loadDocument();
-    } else {
-        // Render all cards stacked vertically
-        container.innerHTML = data.cards.map(card => renderCard(card, section === 'about')).join('');
-    }
+    showWhenLoaded(section, container, () => {
+        if (LIST_SECTIONS[section]) {
+            // Research, software and journal start as a list of entries
+            if (slug !== undefined && findEntryIndex(section, slug) !== -1) {
+                loadEntryDetail(section, slug, false, container, false);
+            } else {
+                loadEntryList(section, false);
+            }
+        } else if (section === 'experience') {
+            loadDocument(slug);
+        } else {
+            // Render all cards stacked vertically
+            container.innerHTML = state.contentData[section].cards.map(card => renderCard(card, section === 'about')).join('');
+        }
 
-    // Wire up research tab widget if present
-    if (section === 'about') {
-        initResearchTabs(container);
-    }
+        // Wire up research tab widget if present
+        if (section === 'about') {
+            initResearchTabs(container);
+        }
 
-    // Only trigger fade-in animation if not initial load (CSS handles initial load)
-    if (!skipAnimation) {
-        fadeInContent(container);
-    }
+        // Only trigger fade-in animation if not initial load (CSS handles initial load)
+        if (!skipAnimation) {
+            fadeInContent(container);
+        }
+
+        startEntrance();
+    });
 }
 
 // Fading the content column. This uses the Web Animations API because the
@@ -227,8 +261,7 @@ function replayInitialAnimations() {
     logoChar.addEventListener('animationend', clearInlineStyles, { once: true });
 }
 
-// Wire up navigation and show the section in the URL. Expects the content to
-// be loaded already (main.js does that first).
+// Wire up navigation and show the section in the URL
 export function initNavigation() {
     const navLinks = {
         'about': document.getElementById('about'),
@@ -347,14 +380,8 @@ export function initNavigation() {
             // An entry's detail view, e.g. journal/grain-of-rice-black-hole or research/knight
             const [section, slug] = hash.split('/');
 
-            if (slug !== undefined && LIST_SECTIONS[section]) {
-                loadSection(section, true, false);
-                if (findEntryIndex(section, slug) !== -1) {
-                    loadEntryDetail(section, slug, false, undefined, false);
-                }
-            } else if (slug !== undefined && section === 'experience') {
-                loadSection(section, true, false);
-                loadDocument(slug);
+            if (slug !== undefined && (LIST_SECTIONS[section] || section === 'experience')) {
+                loadSection(section, true, false, slug);
             } else if (sectionOrder.includes(hash)) {
                 // Load the section from the hash
                 loadSection(hash, true, false);
@@ -375,6 +402,4 @@ export function initNavigation() {
 
     // Load initial section from hash
     loadFromHash();
-
-    showNavigationHint();
 }
