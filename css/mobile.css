@@ -282,11 +282,6 @@
     font-size: 16px;
   }
 
-  /* No embedded PDF viewer on phones; the Open and Download buttons remain */
-  .pdf-iframe-container {
-    display: none !important;
-  }
-
   /* Improve link touch targets */
   a {
     min-height: 44px;

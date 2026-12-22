@@ -117,16 +117,6 @@ export function paragraphsToHTML(paragraphs) {
     return result.join('\n                    ');
 }
 
-// The embedded PDF viewer. Phones hide it (css/mobile.css) and rely on the
-// Open and Download buttons above it.
-export function renderPDFViewer(pdfUrl) {
-    return `
-        <div class="pdf-iframe-container">
-            <iframe src="${pdfUrl}" class="pdf-iframe" type="application/pdf"></iframe>
-        </div>
-    `;
-}
-
 // Where the research-interests tab widget goes in a card's paragraphs
 const RESEARCH_TABS_MARKER = '[[research-tabs]]';
 

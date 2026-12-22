@@ -2,7 +2,7 @@
 // interest tags. Pure rendering: the loaders in router.js put it on the page.
 
 import { state, reducedMotion } from './state.js';
-import { renderPDFViewer } from './content.js';
+import { renderPDFViewer } from './pdf.js';
 
 // Who wrote the journal entries, shown with each entry's date
 const JOURNAL_AUTHOR = 'Vikram Ramavarapu';

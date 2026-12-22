@@ -6,6 +6,7 @@ import { state, reducedMotion } from './state.js';
 import { initResearchTabs, loadContent } from './content.js';
 import { LIST_SECTIONS, renderCard, renderDocumentPage, renderEntryList, renderEntryDetail, findEntryIndex } from './render.js';
 import { getCurrentDefaultTitle, showNavigationHint } from './title.js';
+import { showPDF } from './pdf.js';
 
 // Lets the background (background.js) react, e.g. by moving its camera
 function announceSection(section) {
@@ -152,6 +153,7 @@ function navigateSection(direction) {
 function loadDocument(slug) {
     const container = document.querySelector('.card-container-home');
     container.innerHTML = renderDocumentPage(slug);
+    container.querySelectorAll('.pdf-viewer').forEach(showPDF);
 
     container.querySelectorAll('.doc-switch-button').forEach(button => {
         button.addEventListener('click', () => {
