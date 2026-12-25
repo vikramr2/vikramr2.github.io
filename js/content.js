@@ -223,3 +223,26 @@ export function loadContent(section) {
 export function loadAllContent() {
     ['about', 'research', 'projects', 'experience', 'journal'].forEach(loadContent);
 }
+
+// Keep each hover card (.info-hover-card) inside the content card it's in:
+// cards are centered over their word, so a word near the edge would push its
+// card past it. Before a card shows, this measures it and sets --shift to
+// slide it back in (css/content.css).
+export function initHoverCards() {
+    const MARGIN = 8;
+    document.addEventListener('mouseover', event => {
+        const hover = event.target.closest?.('.info-hover');
+        const card = hover?.querySelector('.info-hover-card');
+        if (!card || hover.contains(event.relatedTarget)) return;
+
+        card.style.setProperty('--shift', '0px');
+        const bounds = (hover.closest('.card') || document.documentElement).getBoundingClientRect();
+        const rect = card.getBoundingClientRect();
+        const left = Math.max(bounds.left, 0) + MARGIN;
+        const right = Math.min(bounds.right, window.innerWidth) - MARGIN;
+        let shift = 0;
+        if (rect.right > right) shift = right - rect.right;
+        if (rect.left + shift < left) shift = left - rect.left;
+        card.style.setProperty('--shift', `${shift}px`);
+    });
+}
